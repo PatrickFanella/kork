@@ -20,7 +20,7 @@ Live since November 4, 2026. The zone is enrolled in Cloudflare for SaaS with fa
 2. **Fallback origin record.** In DNS for `subcult.tv`, make sure `kork-origin.subcult.tv` is a **proxied** record that routes through the existing tunnel. A tunnel public hostname creates this; the existing `*.subcult.tv` wildcard may already cover it. Then on the Custom Hostnames page set **Fallback Origin** = `kork-origin.subcult.tv` and wait for it to show **Active**.
 3. **CNAME target for customers.** Create a **proxied** CNAME `customers.subcult.tv` → `kork-origin.subcult.tv`. Customers will point their domains here.
 4. **API token.** My Profile → API Tokens → Create custom token: permission **Zone → SSL and Certificates → Edit**, zone resource **subcult.tv** only. Copy the token and the zone ID (zone Overview page, right column).
-5. **Put them on the NUC** the same way as the SMTP key (never in chat): add `ZELDA_CLOUDFLARE_TOKEN=` and `ZELDA_CLOUDFLARE_ZONE_ID=` to `/opt/server/projects/zelda/.env`, mode 600.
+5. **Put them on the NUC** the same way as the SMTP key (never in chat): add `ZELDA_CLOUDFLARE_TOKEN=` and `ZELDA_CLOUDFLARE_ZONE_ID=` to `/srv/apps/projects/zelda/.env`, mode 600.
 
 ## Agent steps after that
 

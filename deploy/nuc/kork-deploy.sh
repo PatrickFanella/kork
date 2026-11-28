@@ -23,7 +23,7 @@ OVERRIDES=(docker-compose.proxy.yml compose.nuc.yml)
 # with their own retention, so a busy day of merges doesn't push nightly
 # backups out of the 14 kept by zelda-backup.timer.
 export BACKUP_DIR=${BACKUP_DIR:-$DIR/backups-deploy}
-export REMOTE=${REMOTE:-almaz:/opt/server/backups/zelda-deploy}
+export REMOTE=${REMOTE:-almaz:/srv/apps/backups/zelda-deploy}
 export NTFY_URL=${NTFY_URL:-http://10.0.0.56:8085/homelab}
 # ntfy refuses anonymous publishing; read the host's write-only token (NTFY_TOKEN=...) when it is not set.
 NTFY_TOKEN_FILE=${NTFY_TOKEN_FILE:-$HOME/.config/ntfy-publisher/token.env}

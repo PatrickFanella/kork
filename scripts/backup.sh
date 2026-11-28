@@ -8,7 +8,7 @@
 #   PROJECT        compose project name (default: zelda)
 #   BACKUP_DIR     where backups go (default: $ZELDA_DIR/backups)
 #   KEEP           backups to keep locally and remotely (default: 14)
-#   REMOTE         rsync target such as almaz:/opt/server/backups/zelda (default: none)
+#   REMOTE         rsync target such as almaz:/srv/apps/backups/zelda (default: none)
 #   NTFY_URL       ntfy topic URL for failure alerts (default: none)
 #   NTFY_TOKEN     ntfy access token sent as a bearer token (default: none)
 set -euo pipefail
