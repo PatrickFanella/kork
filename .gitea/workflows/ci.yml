@@ -132,6 +132,8 @@ jobs:
         run: |
           test -n "$NUC_DEPLOY_KEY_B64" || { echo "NUC_DEPLOY_KEY_B64 secret is not set"; exit 1; }
           test -n "$DEPLOY_TARGET" || { echo "DEPLOY_TARGET secret is not set"; exit 1; }
+          # ssh prints the bare host on a connect error; the secret mask covers only user@host.
+          echo "::add-mask::${DEPLOY_TARGET#*@}"
           echo "$DEPLOY_SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "DEPLOY_SHA must be a full commit: $DEPLOY_SHA"; exit 1; }
           command -v ssh >/dev/null || { apt-get update -qq && apt-get install -y -qq openssh-client >/dev/null; }
           umask 077
