@@ -6,6 +6,8 @@ Sources: [Configuring Cloudflare for SaaS](https://developers.cloudflare.com/clo
 
 ## How traffic will flow
 
+**Changed on December 21, 2026:** `kork-origin.subcult.tv` now points straight at the AWS server `vneshka`. Its Caddy asks `/internal/tls-ask` and gets a certificate for each verified customer domain on first use. The tunnel and Almaz are no longer part of the path. A customer domain has not been tested end to end since the change. The text below describes the earlier path.
+
 `links.alice.com` (customer CNAME) → `customers.subcult.tv` (proxied, our CNAME target) → fallback origin `kork-origin.subcult.tv` (tunnel public hostname) → cloudflared → Almaz Caddy → Kork on the NUC. Kork serves the page only if the hostname is verified and attached to a page; every other host gets Kork's 404.
 
 Cloudflare's docs note that tunnel ingress rules route by hostname, and customer hostnames won't match one. So the tunnel's catch-all rule and an Almaz Caddy catch-all site must send unmatched hosts to Kork. Test this with one domain before inviting users.

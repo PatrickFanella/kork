@@ -79,6 +79,8 @@ Ports 80 and 443 must reach Caddy for ACME. If the service sits behind an existi
 
 ### Automated deploys
 
+**Since December 21, 2026 Kork runs on the AWS server `vneshka`, not on the NUC.** CI still calls the NUC with the same key. The NUC checks and builds the commit, then sends the image to `vneshka`, which dumps the database, starts the new version, checks it and goes back if it fails. The scripts that run are `hosts/vneshka/deploy/kork-deploy-nuc.sh` and `kork-activate.sh` in `PatrickFanella/homelab-stacks`; `deploy/nuc/kork-deploy.sh` below is the earlier version. Live settings are in `/srv/apps/zelda/.env` on `vneshka`.
+
 Every push to `main` that passes the CI checks is deployed to the NUC by the `deploy` job in [CI](.gitea/workflows/ci.yml). A manual run of the workflow deploys `main`, or the commit given as the `sha` input, which is how to roll back: any commit on `main` can be deployed again.
 
 The job SSHes to the NUC with the `NUC_DEPLOY_KEY` repository secret. On the NUC that key is restricted in `~/.ssh/authorized_keys` to one forced command, an installed copy of [`deploy/nuc/kork-deploy.sh`](deploy/nuc/kork-deploy.sh), so the key can't open a shell or run anything else. The host key is pinned in `deploy/nuc/known_hosts`. The script refuses commits that aren't on `origin/main`, takes a verified backup, builds `zelda:<short sha>`, writes `releases/<short sha>/` with the activation and rollback overrides, activates it with the NUC's compose override chain and waits for the health check; if activation or the health check fails it puts the previous image back and the job fails. Deploys are serialized with a lock.
