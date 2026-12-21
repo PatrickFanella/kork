@@ -79,15 +79,11 @@ Ports 80 and 443 must reach Caddy for ACME. If the service sits behind an existi
 
 ### Automated deploys
 
-**Since December 21, 2026 Kork runs on the AWS server `vneshka`, not on the NUC.** CI still calls the NUC with the same key. The NUC checks and builds the commit, then sends the image to `vneshka`, which dumps the database, starts the new version, checks it and goes back if it fails. The scripts that run are `hosts/vneshka/deploy/kork-deploy-nuc.sh` and `kork-activate.sh` in `PatrickFanella/homelab-stacks`; `deploy/nuc/kork-deploy.sh` below is the earlier version. Live settings are in `/srv/apps/zelda/.env` on `vneshka`.
+Kork runs on the AWS server `vneshka` since December 21, 2026. Every push to `main` that passes the CI checks is deployed there by the `deploy` job in [CI](.gitea/workflows/ci.yml), which runs on Buran. A manual run of the workflow deploys `main`, or the commit given as the `sha` input, which is how to roll back: any commit on `main` can be deployed again. A push that changes only documentation (`docs/`, top-level `.md` files, `LICENSE`) is not deployed.
 
-Every push to `main` that passes the CI checks is deployed to the NUC by the `deploy` job in [CI](.gitea/workflows/ci.yml). A manual run of the workflow deploys `main`, or the commit given as the `sha` input, which is how to roll back: any commit on `main` can be deployed again.
+The job builds `zelda:<short sha>` and sends it to `vneshka` with a key that can run only one command there, `kork-activate.sh`. That script dumps the database (the last 7 dumps are kept in `/srv/apps/zelda/dumps`), starts the new version and checks the public site. If that fails, it puts the previous version back and the job fails. The script is `hosts/vneshka/deploy/kork-activate.sh` in `PatrickFanella/homelab-stacks`, and the server's address key is pinned in `deploy/vneshka/known_hosts`. Settings are in `/srv/apps/zelda/.env` on `vneshka`.
 
-The job SSHes to the NUC with the `NUC_DEPLOY_KEY` repository secret. On the NUC that key is restricted in `~/.ssh/authorized_keys` to one forced command, an installed copy of [`deploy/nuc/kork-deploy.sh`](deploy/nuc/kork-deploy.sh), so the key can't open a shell or run anything else. The host key is pinned in `deploy/nuc/known_hosts`. The script refuses commits that aren't on `origin/main`, takes a verified backup, builds `zelda:<short sha>`, writes `releases/<short sha>/` with the activation and rollback overrides, activates it with the NUC's compose override chain and waits for the health check; if activation or the health check fails it puts the previous image back and the job fails. Deploys are serialized with a lock.
-
-Because the installed copy is what runs, a change to `deploy/nuc/kork-deploy.sh` takes effect only after `install -m 0755 deploy/nuc/kork-deploy.sh ~/.local/bin/kork-deploy` on the NUC; the deploy log warns when the two differ. Database migrations run when the new server starts, so keep them additive; the previous image must still run on the new schema for the automatic rollback to work.
-
-Pre-deploy backups go to `backups-deploy/` (7 kept, copied to Almaz), separate from the nightly `backups/` retention. A failed deploy posts to the same ntfy topic as a failed backup. A push to `main` that changes only documentation (`docs/`, top-level `.md` files, `LICENSE`) runs the checks but skips the deploy.
+Database migrations run when the new server starts, so keep them additive: the previous image must still run on the new schema for going back to work.
 
 ### Behind an existing proxy
 
