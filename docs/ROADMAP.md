@@ -6,7 +6,7 @@ Status checked October 8, 2026: the feature implementations through Phase 3 are 
 
 ## Where Kork is now
 
-Kork (code name `zelda`) is live at https://kork.subcult.tv: self-serve signup with email verification, 92 catalog services, 11 block types, 10 themes, QR codes, uploads, anonymous daily stats, reports and admin suspension. It runs on the NUC behind the Cloudflare tunnel and Almaz Caddy. Nightly backups go to the NUC and Almaz. Custom domains exist in the code but are switched off, because the tunnel only serves hostnames it lists.
+Kork (code name `zelda`) is live at https://kork.subcult.tv: self-serve signup with email verification, 92 catalog services, 11 block types, 10 themes, QR codes, uploads, anonymous daily stats, reports and admin suspension. It runs on the production server behind the Cloudflare tunnel and the edge server's Caddy. Nightly backups go to the production server and the edge server. Custom domains exist in the code but are switched off, because the tunnel only serves hostnames it lists.
 
 ## Principles for charging
 
@@ -22,7 +22,7 @@ Nobody should pay until these are done.
 
 | Issue | Step |
 |---|---|
-| [#3](https://github.com/subculture-collective/kork/issues/3) | Add Kork to the off-site restic backups (Kvant and Volga) |
+| [#3](https://github.com/subculture-collective/kork/issues/3) | Add Kork to the off-site restic backups (the development host and the router) |
 | [#5](https://github.com/subculture-collective/kork/issues/5) | Monitor kork.subcult.tv and alert on downtime |
 | [#4](https://github.com/subculture-collective/kork/issues/4) | Screen links for phishing and gate publishing for new accounts |
 | [#8](https://github.com/subculture-collective/kork/issues/8) | Terms of service and privacy policy |

@@ -79,9 +79,9 @@ Ports 80 and 443 must reach Caddy for ACME. If the service sits behind an existi
 
 ### Automated deploys
 
-Kork runs on the AWS server `vneshka` since December 21, 2026. Every push to `main` that passes the CI checks is deployed there by the `deploy` job in [CI](.gitea/workflows/ci.yml), which runs on Buran. A manual run of the workflow deploys `main`, or the commit given as the `sha` input, which is how to roll back: any commit on `main` can be deployed again. A push that changes only documentation (`docs/`, top-level `.md` files, `LICENSE`) is not deployed.
+Kork runs on the AWS production server since December 21, 2026. Every push to `main` that passes the CI checks is deployed there by the `deploy` job in [CI](.gitea/workflows/ci.yml), which runs on the CI host. A manual run of the workflow deploys `main`, or the commit given as the `sha` input, which is how to roll back: any commit on `main` can be deployed again. A push that changes only documentation (`docs/`, top-level `.md` files, `LICENSE`) is not deployed.
 
-The job builds `zelda:<short sha>` and sends it to `vneshka` with a key that can run only one command there, `kork-activate.sh`. That script dumps the database (the last 7 dumps are kept in `/srv/apps/zelda/dumps`), starts the new version and checks the public site. If that fails, it puts the previous version back and the job fails. The script is `hosts/vneshka/deploy/kork-activate.sh` in `PatrickFanella/homelab-stacks`, and the server's address key is pinned in `deploy/vneshka/known_hosts`. Settings are in `/srv/apps/zelda/.env` on `vneshka`.
+The job builds `zelda:<short sha>` and sends it to the production server with a key that can run only one command there, `kork-activate.sh`. That script dumps the database (the last 7 dumps are kept in `/srv/apps/zelda/dumps`), starts the new version and checks the public site. If that fails, it puts the previous version back and the job fails. The script lives in the private operations repository. The server's address and its pinned host key are the repository secrets `SERVER_TARGET` and `SERVER_KNOWN_HOSTS`. Settings are in `/srv/apps/zelda/.env` on the production server.
 
 Database migrations run when the new server starts, so keep them additive: the previous image must still run on the new schema for going back to work.
 

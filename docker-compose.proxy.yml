@@ -29,7 +29,7 @@ services:
       ZELDA_DATABASE_URL: postgres://zelda:${POSTGRES_PASSWORD}@postgres:5432/zelda?sslmode=disable
       ZELDA_ADDR: ":8080"
     ports:
-      - "${ZELDA_PUBLISH:?set ZELDA_PUBLISH, e.g. 10.0.0.56:3053}:8080"
+      - "${ZELDA_PUBLISH:?set ZELDA_PUBLISH, e.g. 192.0.2.56:3053}:8080"
     volumes:
       - uploads:/data
     healthcheck:

@@ -92,7 +92,7 @@ jobs:
     # deploys main, or the commit given as input, which is how to roll back.
     needs: check
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
-    # Buran builds the image and sends it to vneshka, the AWS server that runs Kork.
+    # The CI host builds the image and sends it to the production server that runs Kork.
     runs-on: [ubuntu-latest, buran]
     timeout-minutes: 30
     steps:
@@ -123,21 +123,26 @@ jobs:
       - name: Build the image and deploy it
         if: steps.changes.outputs.deploy == 'yes'
         env:
-          # A key whose only permitted command on vneshka is kork-activate, which backs up the
+          # A key whose only permitted command on the production server is kork-activate, which backs up the
           # database, starts the image, checks the site and goes back if that fails.
-          # The secret keeps its old name from when Kork ran on the NUC.
+          # The secret keeps its old name from when Kork ran on the old server.
           DEPLOY_KEY_B64: ${{ secrets.NUC_DEPLOY_KEY_B64 }}
+          # user@address of the server, and its known_hosts line.
+          DEPLOY_TARGET: ${{ secrets.SERVER_TARGET }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.SERVER_KNOWN_HOSTS }}
           DEPLOY_SHA: ${{ github.event.inputs.sha || github.sha }}
         run: |
           set -euo pipefail
           test -n "$DEPLOY_KEY_B64" || { echo "NUC_DEPLOY_KEY_B64 secret is not set"; exit 1; }
+          test -n "$DEPLOY_TARGET" && test -n "$DEPLOY_KNOWN_HOSTS" || { echo "SERVER_TARGET or SERVER_KNOWN_HOSTS secret is not set"; exit 1; }
           echo "$DEPLOY_SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "DEPLOY_SHA must be a full commit: $DEPLOY_SHA"; exit 1; }
           git merge-base --is-ancestor "$DEPLOY_SHA" origin/main || { echo "$DEPLOY_SHA is not on main"; exit 1; }
           image="zelda:${DEPLOY_SHA:0:7}"
           umask 077
-          key=$(mktemp)
-          trap 'rm -f "$key"; docker image rm "$image" >/dev/null 2>&1 || true' EXIT
+          key=$(mktemp) hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts"; docker image rm "$image" >/dev/null 2>&1 || true' EXIT
           printf '%s' "$DEPLOY_KEY_B64" | base64 -d > "$key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$hosts"
           git archive "$DEPLOY_SHA" | docker build --quiet -t "$image" -
           docker save "$image" | gzip -1 | ssh -i "$key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
-            -o ServerAliveInterval=30 -o UserKnownHostsFile=deploy/vneshka/known_hosts admin@77.112.125.187 "deploy ${DEPLOY_SHA:0:7}"
+            -o ServerAliveInterval=30 -o UserKnownHostsFile="$hosts" "$DEPLOY_TARGET" "deploy ${DEPLOY_SHA:0:7}"

@@ -100,7 +100,7 @@ Pro subscribers needed = fixed monthly cost ÷ net per subscriber. With $4.50 ne
 | $25 | 6 | 7 | 3 |
 | $50 | 12 | 14 | 6 |
 
-Cloudflare adds $0.10 per Pro account beyond the first 100, which barely changes these numbers. On the homelab NUC, the cash break-even is one or two subscribers. The real question is whether the time spent on support, abuse handling and uptime is worth it at that scale.
+Cloudflare adds $0.10 per Pro account beyond the first 100, which barely changes these numbers. On the homelab production server, the cash break-even is one or two subscribers. The real question is whether the time spent on support, abuse handling and uptime is worth it at that scale.
 
 ## Sources
 
@@ -141,7 +141,7 @@ Costs
 
 Local
 
-- SUBCULT Patreon tier notes: `/home/onnwee/Work/Subcult/subcult-studio/content/patreon/Patreon Relaunch 2026-08.md`, `Patreon Positioning.md`
+- SUBCULT Patreon tier notes: `~/Work/Subcult/subcult-studio/content/patreon/Patreon Relaunch 2026-08.md`, `Patreon Positioning.md`
 - Kork charging principles: `docs/ROADMAP.md`
 
 ## Not verified
